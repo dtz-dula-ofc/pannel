@@ -1,0 +1,27 @@
+[Unit]
+Description=Pterodactyl Queue Worker
+After=redis-server.service mariadb.service network.target
+Requires=redis-server.service mariadb.service
+
+[Service]
+User=pterodactyl
+Group=pterodactyl
+Restart=always
+RestartSec=5s
+ExecStart=/usr/bin/php /var/www/pterodactyl/artisan queue:work --queue=high,standard,low --sleep=3 --tries=3 --max-time=3600
+StartLimitInterval=180
+StartLimitBurst=30
+
+; Security
+ProtectSystem=full
+PrivateTmp=true
+NoNewPrivileges=true
+
+; Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+CPUQuota=50%
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target
